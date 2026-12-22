@@ -12,11 +12,12 @@ const GoalCard = ({ goal, onDelete }) => {
           <span className="badge badge-info text-[10px] mt-1">{goal.goal_type.replace(/_/g, ' ')}</span>
         </div>
         <div className="flex gap-1">
-          {!goal.is_completed && (
+          {!goal.is_completed && onDelete && (
             <button
-              onClick={() => onDelete?.(goal.id)}
+              onClick={() => onDelete(goal.id)}
               className="text-surface-500 hover:text-red-400 text-sm transition-colors"
               title="Delete goal"
+              aria-label={`Delete goal: ${goal.title}`}
             >
               ✕
             </button>
@@ -44,9 +45,9 @@ const GoalCard = ({ goal, onDelete }) => {
 
       <div className="flex items-center justify-between text-xs text-surface-500">
         {goal.is_completed ? (
-          <span className="text-green-400">✅ Completed</span>
+          <span className="text-green-400">Completed</span>
         ) : isOverdue ? (
-          <span className="text-red-400">⚠️ Overdue</span>
+          <span className="text-red-400">Overdue</span>
         ) : (
           <span>{daysLeft} days remaining</span>
         )}

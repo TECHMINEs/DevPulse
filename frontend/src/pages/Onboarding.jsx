@@ -5,6 +5,7 @@ import useStore from '../store/useStore';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { isStaticDemo } from '../api/client';
+import { Activity, Leaf, Rocket } from 'lucide-react';
 
 const Onboarding = () => {
   const [focus, setFocus] = useState('');
@@ -52,13 +53,13 @@ const Onboarding = () => {
     { 
       id: 'balance', 
       title: 'Work/Life Balance', 
-      icon: '🌿', 
+      icon: Leaf, 
       description: 'I want to maintain a healthy schedule and avoid burnout.' 
     },
     { 
       id: 'velocity', 
       title: 'Shipping Fast', 
-      icon: '🚀', 
+      icon: Rocket, 
       description: 'I want to maximize my output and see my velocity grow.' 
     }
   ];
@@ -71,7 +72,7 @@ const Onboarding = () => {
       <div className="max-w-md w-full glass-card p-8 relative z-10">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-xl shadow-lg shadow-primary-500/20">
-            ⚡
+            <Activity size={20} aria-hidden="true" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Welcome</h1>
         </div>
@@ -97,7 +98,7 @@ const Onboarding = () => {
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl transition-colors ${
                   focus === opt.id ? 'bg-primary-500/20' : 'bg-surface-800 group-hover:bg-surface-700'
                 }`}>
-                  {opt.icon}
+                  <opt.icon size={24} strokeWidth={1.75} className="text-primary-500" aria-hidden="true" />
                 </div>
                 <div className="flex-1">
                   <div className={`font-bold text-lg mb-0.5 ${focus === opt.id ? 'text-white' : 'text-surface-200'}`}>

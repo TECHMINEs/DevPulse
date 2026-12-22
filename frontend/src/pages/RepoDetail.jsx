@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AreaChart, Area, BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts';
 import Sidebar from '../components/Sidebar';
 import { getRepoDetail } from '../api/repos';
+import { GitFork, Star } from 'lucide-react';
 
 const RepoDetail = () => {
   const { repoId } = useParams();
@@ -29,7 +30,7 @@ const RepoDetail = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
           <h1 className="text-xl font-bold">{repo?.name || 'Repository'}</h1>
           <p className="text-xs text-surface-500">{repo?.full_name}</p>
@@ -40,8 +41,8 @@ const RepoDetail = () => {
           <div className="glass-card p-6">
             <div className="flex flex-wrap items-center gap-3 mb-3">
               {repo?.language && <span className="badge badge-info">{repo.language}</span>}
-              <span className="text-xs text-surface-400">⭐ {repo?.stars || 0}</span>
-              <span className="text-xs text-surface-400">🍴 {repo?.forks || 0}</span>
+              <span className="text-xs text-surface-400 inline-flex items-center gap-1"><Star size={12} aria-label="Stars" /> {repo?.stars || 0}</span>
+              <span className="text-xs text-surface-400 inline-flex items-center gap-1"><GitFork size={12} aria-label="Forks" /> {repo?.forks || 0}</span>
               {repo?.is_private && <span className="badge badge-warning">Private</span>}
             </div>
             {repo?.description && <p className="text-sm text-surface-300">{repo.description}</p>}

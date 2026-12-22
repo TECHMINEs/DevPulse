@@ -21,14 +21,14 @@ const TeamDashboard = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold">{team?.name || 'Team'}</h1>
               <p className="text-xs text-surface-500">{team?.description || ''} · {members.length} members</p>
             </div>
-            <button className="btn-secondary text-sm">📧 Invite Member</button>
+            <button className="btn-secondary text-sm">Invite Member</button>
           </div>
         </header>
 
@@ -63,7 +63,7 @@ const TeamDashboard = () => {
           {/* At risk members */}
           {members.filter(m => m.risk_flag === 'high').length > 0 && (
             <div className="glass-card p-6 border-red-500/20">
-              <h2 className="text-sm font-semibold text-red-400 mb-4">⚠️ At Risk Members</h2>
+              <h2 className="text-sm font-semibold text-red-400 mb-4">At Risk Members</h2>
               <div className="space-y-2">
                 {members.filter(m => m.risk_flag === 'high').map(m => (
                   <div key={m.id} className="flex items-center gap-3 bg-red-500/5 rounded-lg p-3">

@@ -320,6 +320,27 @@ body::after {
     transition: border-color 0.2s ease;
   }
 
+  .stat-card {
+    padding: 1.25rem;
+  }
+
+  .btn-danger {
+    padding: 0.6rem 1.2rem;
+    border: 2px solid var(--tm-red);
+    color: var(--tm-red);
+    font-family: var(--tm-font-display);
+    font-weight: 700;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--tm-red);
+    color: var(--tm-on-red);
+  }
+
+  .animate-float { animation: dp-float 4s ease-in-out infinite; }
+  .animate-scale-in { animation: dp-scale-in 0.25s var(--tm-ease) both; }
+
   .badge {
     display: inline-flex;
     align-items: center;
@@ -374,4 +395,11 @@ body::after {
 .recharts-text {
   fill: var(--tm-dim) !important;
   font-family: var(--tm-font-mono);
+}
+
+@keyframes dp-float { 50% { transform: translateY(-6px); } }
+@keyframes dp-scale-in { from { opacity: 0; transform: scale(0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-scale-in { animation: none; }
 }

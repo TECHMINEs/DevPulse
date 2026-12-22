@@ -1,6 +1,6 @@
 import useCountUp from '../hooks/useCountUp';
 
-const StatCard = ({ value, label, icon, trend, trendLabel, className = '' }) => {
+const StatCard = ({ value, label, icon: Icon, trend, trendLabel, className = '' }) => {
   const isPositive = trend > 0;
   const isNeutral = trend === 0 || trend === undefined || trend === null;
   // Only plain numbers count up; strings like '12 days' render as they are.
@@ -14,7 +14,7 @@ const StatCard = ({ value, label, icon, trend, trendLabel, className = '' }) => 
       <div className="absolute -top-10 -right-10 w-24 h-24 bg-primary-500/10 blur-[30px] rounded-full pointer-events-none" />
       
       <div className="flex items-start justify-between relative z-10">
-        <span className="text-3xl filter drop-shadow-[0_0_10px_rgba(99,102,241,0.4)]">{icon}</span>
+        <Icon size={24} strokeWidth={1.75} className="text-primary-500" aria-hidden="true" />
         {!isNeutral && (
           <span className={`badge ${isPositive ? 'badge-success' : 'badge-danger'}`}>
             {isPositive ? '↑' : '↓'} {Math.abs(trend)}%

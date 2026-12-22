@@ -25,9 +25,9 @@ const AdminPanel = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
-          <h1 className="text-xl font-bold">🛡️ Admin Panel</h1>
+          <h1 className="text-xl font-bold">Admin Panel</h1>
           <p className="text-xs text-surface-500">Platform administration</p>
         </header>
 

@@ -1,14 +1,8 @@
-// score color + label helpers
-// not 100% sure about the exact color thresholds but these look good visually
-
+// Brand palette only: green is healthy, white is caution, red is at risk.
 export const getScoreColor = (score) => {
-  if (score >= 80) return '#39FF14'; // emerald
-  if (score >= 70) return '#39FF14'; // green
-  if (score >= 60) return '#84cc16'; // lime
-  if (score >= 50) return '#eab308'; // yellow
-  if (score >= 40) return '#f97316'; // orange
-  if (score >= 30) return '#ef4444'; // red
-  return '#F5141F'; // dark red
+  if (score >= 70) return '#39FF14';
+  if (score >= 40) return '#FFFFFF';
+  return '#FF2626';
 };
 
 export const getScoreLabel = (score) => {
@@ -29,8 +23,8 @@ export const getScoreBadgeClass = (score) => {
 export const getRiskColor = (riskFlag) => {
   switch (riskFlag) {
     case 'none': return '#39FF14';
-    case 'caution': return '#f59e0b';
-    case 'high': return '#ef4444';
+    case 'caution': return '#FFFFFF';
+    case 'high': return '#FF2626';
     default: return '#a1a1aa';
   }
 };

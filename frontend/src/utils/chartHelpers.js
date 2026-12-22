@@ -26,7 +26,7 @@ export const formatHourlyData = (data) => {
 
 export const formatLanguageData = (data) => {
   if (!data || !data.length) return [];
-  const colors = ['#FF2626', '#A9A9A9', '#FFFFFF', '#A9A9A9', '#f43f5e', '#f97316', '#eab308', '#39FF14', '#14b8a6', '#06b6d4'];
+  const colors = ['#FF2626', '#FFFFFF', '#A9A9A9', '#ff6b6b', '#6b6b6b', '#ff9e9e', '#d4d4d4', '#8a1418'];
   return data.map((d, i) => ({
     name: d.language,
     value: parseInt(d.commit_count),

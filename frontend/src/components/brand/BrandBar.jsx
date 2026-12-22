@@ -1,13 +1,13 @@
 /**
  * TECHMINES brand bar — identical across every portfolio project and styled like the
  * header on techmines.github.io. Fixed height (h-11 / 2.75rem) so sticky headers and
- * sidebars can sit directly beneath it.
+ * sidebars can sit directly beneath it. The logo follows the app's base path; `demo`
+ * adds the browser demo badge.
  */
-const BrandBar = ({ project }) => {
-  const base = import.meta.env.BASE_URL || '/';
+const BrandBar = ({ project, demo = false }) => {
   return (
     <header className="tm-brandbar sticky top-0 z-[60] h-11 px-4 flex items-center justify-between gap-3 select-none border-b border-line bg-black/90 backdrop-blur-md">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 shrink-0">
         <a
           href="https://techmines.github.io/"
           target="_blank"
@@ -16,7 +16,7 @@ const BrandBar = ({ project }) => {
           aria-label="TECHMINES — Pranav Jangid's portfolio"
         >
           <img
-            src={`${base}techmines-logo.jpg`}
+            src={`${import.meta.env.BASE_URL}techmines-logo.jpg`}
             alt="TECHMINES logo"
             width={28}
             height={28}
@@ -26,11 +26,13 @@ const BrandBar = ({ project }) => {
             TECHMINES
           </span>
         </a>
-        <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-[rgba(255,38,38,0.15)] text-[#FF2626] border border-[rgba(255,38,38,0.3)] rounded">
-          Interactive Browser Demo
-        </span>
+        {demo && (
+          <span className="hidden md:inline-block px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-[rgba(255,38,38,0.15)] text-[#FF2626] border border-[rgba(255,38,38,0.3)]">
+            Interactive Browser Demo
+          </span>
+        )}
       </div>
-      <span className="truncate font-mono font-bold text-[11px] uppercase tracking-[0.16em] text-dim">
+      <span className="hidden sm:block min-w-0 truncate font-mono font-bold text-[11px] uppercase tracking-[0.16em] text-dim">
         {project}
       </span>
     </header>

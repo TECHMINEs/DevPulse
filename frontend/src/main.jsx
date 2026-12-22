@@ -5,8 +5,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
-import CommandPalette from './components/CommandPalette';
-import NavigationProgress from './components/NavigationProgress';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -24,9 +22,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={queryClient}>
       <HashRouter>
         <ErrorBoundary>
-          <NavigationProgress />
           <App />
-          <CommandPalette />
         </ErrorBoundary>
         <Toaster
           position="top-right"

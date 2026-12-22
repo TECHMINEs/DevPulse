@@ -85,7 +85,7 @@ function App() {
 
   return (
     <>
-      <BrandBar project="DevPulse — Developer Intelligence" />
+      <BrandBar project="DevPulse — Developer Intelligence" demo={isStaticDemo} />
 
       <NavigationProgress />
       <MobileNav />

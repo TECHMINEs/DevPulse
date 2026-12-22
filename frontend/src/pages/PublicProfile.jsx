@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { getPublicProfile } from '../api/analytics';
 import toast from 'react-hot-toast';
+import { Lock, MapPin } from 'lucide-react';
 
 const PublicProfile = () => {
   const { username } = useParams();
@@ -22,7 +23,7 @@ const PublicProfile = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <span className="text-5xl">🔒</span>
+          <Lock size={40} strokeWidth={1.5} className="mx-auto text-primary-500" aria-hidden="true" />
           <p className="text-surface-400 mt-4 text-lg">Profile not found or is private</p>
         </div>
       </div>
@@ -47,9 +48,9 @@ const PublicProfile = () => {
           <h1 className="text-3xl font-bold mb-1">{profile.display_name || username}</h1>
           <p className="text-surface-400">@{username}</p>
           {profile.bio && <p className="text-surface-300 mt-3 max-w-lg mx-auto">{profile.bio}</p>}
-          {profile.location && <p className="text-surface-500 text-sm mt-2">📍 {profile.location}</p>}
+          {profile.location && <p className="text-surface-500 text-sm mt-2"><MapPin size={13} className="inline mb-0.5" aria-hidden="true" /> {profile.location}</p>}
           <button onClick={copyLink} className="btn-secondary mt-4 text-sm">
-            🔗 Share Profile
+            Share Profile
           </button>
         </div>
       </div>
@@ -110,7 +111,7 @@ const PublicProfile = () => {
           <p className="text-sm text-surface-500">
             Member since {profile.created_at ? new Date(profile.created_at).toLocaleDateString() : 'N/A'}
           </p>
-          <p className="text-xs text-surface-600 mt-2">Powered by DevPulse ⚡</p>
+          <p className="text-xs text-surface-600 mt-2">Powered by DevPulse</p>
         </div>
       </div>
     </div>

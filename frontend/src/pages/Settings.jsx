@@ -49,7 +49,7 @@ const Settings = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
           <h1 className="text-xl font-bold">Settings</h1>
         </header>
@@ -158,7 +158,7 @@ const Settings = () => {
             <h2 className="text-lg font-semibold mb-4">Data</h2>
             <div className="space-y-3">
               <button className="btn-secondary w-full text-sm text-left" onClick={() => { triggerSync(); toast.success('Re-sync started!'); }}>
-                🔄 Re-sync all data
+                Re-sync all data
               </button>
               <button className="btn-secondary w-full text-sm text-left" onClick={async () => {
                 try {
@@ -178,14 +178,14 @@ const Settings = () => {
                   toast.error('Failed to export data');
                 }
               }}>
-                📦 Export my data as JSON
+                Export my data as JSON
               </button>
             </div>
           </section>
 
           {/* Danger Zone */}
           <section className="glass-card p-6 border-red-500/20">
-            <h2 className="text-lg font-semibold text-red-400 mb-4">⚠️ Danger Zone</h2>
+            <h2 className="text-lg font-semibold text-red-400 mb-4">Danger Zone</h2>
             <p className="text-sm text-surface-400 mb-4">Permanently delete your account and all associated data.</p>
             <button className="btn-danger text-sm" onClick={() => toast.error('Account deletion requires confirmation via email')}>
               Delete My Account

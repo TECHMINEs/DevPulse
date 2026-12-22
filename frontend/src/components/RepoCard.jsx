@@ -1,9 +1,10 @@
 import SparkLine from './SparkLine';
 import { useNavigate } from 'react-router-dom';
+import { Star } from 'lucide-react';
 
 const RepoCard = ({ repo }) => {
   const navigate = useNavigate();
-  const healthColor = repo.night_pct > 0.3 ? '#ef4444' : repo.night_pct > 0.15 ? '#f59e0b' : '#39FF14';
+  const healthColor = repo.night_pct > 0.3 ? '#FF2626' : repo.night_pct > 0.15 ? '#FFFFFF' : '#39FF14';
 
   return (
     <div
@@ -27,7 +28,7 @@ const RepoCard = ({ repo }) => {
           <span className="badge badge-info">{repo.language}</span>
         )}
         {repo.stars > 0 && (
-          <span className="text-xs text-surface-400">⭐ {repo.stars}</span>
+          <span className="text-xs text-surface-400 inline-flex items-center gap-1"><Star size={12} aria-label="Stars" /> {repo.stars}</span>
         )}
         <span className="text-xs text-surface-400">{repo.commit_count || 0} commits</span>
       </div>

@@ -59,7 +59,7 @@ const Goals = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
@@ -161,7 +161,7 @@ const Goals = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {active.map(goal => (
-                  <GoalCard key={goal.id} goal={goal} onDelete={(id) => deleteMutation.mutate(id)} />
+                  <GoalCard key={goal.id} goal={goal} onDelete={isStaticDemo ? undefined : (id) => deleteMutation.mutate(id)} />
                 ))}
               </div>
             )}

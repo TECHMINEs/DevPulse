@@ -49,14 +49,14 @@ const WellnessGauge = ({ score = 0, size = 200, showLabel = true }) => {
 
       let color1, color2;
       if (animatedScore.current >= 70) {
-        color1 = '#39FF14'; // Emerald 500
-        color2 = '#34d399'; // Emerald 400
+        color1 = '#39FF14';
+        color2 = '#7dff66';
       } else if (animatedScore.current >= 40) {
-        color1 = '#f59e0b'; // Amber 500
-        color2 = '#fbbf24'; // Amber 400
+        color1 = '#FFFFFF';
+        color2 = '#A9A9A9';
       } else {
-        color1 = '#FF2626'; // Neon Red
-        color2 = '#ff4d71'; // Lighter Neon Red
+        color1 = '#FF2626';
+        color2 = '#ff6b6b';
       }
 
       gradient.addColorStop(0, color1);

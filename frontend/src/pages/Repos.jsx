@@ -32,7 +32,7 @@ const Repos = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
           <h1 className="text-xl font-bold">Repositories</h1>
           <p className="text-xs text-surface-500">{repos.length} repositories tracked</p>

@@ -103,6 +103,8 @@ npm run dev
 
 Open http://localhost:5173 and click **Continue with GitHub**. After onboarding, press **Sync Now** to import your repositories and watch progress stream in live.
 
+**Two modes:** `npm run dev` serves the app at `/` and talks to the real API. `npm run build` makes the GitHub Pages demo for `/DevPulse/`, which shows sample data and says so. To host the full app yourself, build with `BASE_URL=/`. Do not set `NODE_ENV` in `frontend/.env`: it makes Vite ship React's slower development build.
+
 ## Key Features
 
 - **GitHub OAuth sign-in:** the JWT lives in an httpOnly cookie, and bumping a per-user `token_version` revokes every session server-side.
@@ -114,7 +116,7 @@ Open http://localhost:5173 and click **Continue with GitHub**. After onboarding,
 - **Weekly digest:** a Monday 08:00 e-mail in a configurable `DIGEST_TIMEZONE`, with optional AI insights and Slack alerts.
 - **PDF reports:** weekly and monthly reports with vector bar charts, rendered with no native canvas dependency.
 - **Admin panel:** its role is verified server-side before it renders.
-- **Command palette (⌘K / Ctrl+K)**, an installable **PWA**, and **Swagger** API documentation.
+- **Command palette (⌘K / Ctrl+K)** with arrow-key navigation, an installable **PWA**, and **Swagger** API documentation.
 
 ## Engineering Highlights
 

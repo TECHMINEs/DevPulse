@@ -5,6 +5,7 @@ import AchievementCard from '../components/AchievementCard';
 import { getAchievements } from '../api/analytics';
 import SkeletonBox from '../components/SkeletonBox';
 import EmptyState from '../components/EmptyState';
+import { Trophy } from 'lucide-react';
 
 const categories = ['All', 'onboarding', 'pattern', 'streak', 'wellness', 'volume', 'diversity', 'social'];
 
@@ -24,7 +25,7 @@ const Achievements = () => {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
@@ -32,7 +33,7 @@ const Achievements = () => {
               <p className="text-xs text-surface-500">{earned.length} / {achievements.length} unlocked</p>
             </div>
             <div className="glass-card px-5 py-2 flex items-center gap-2">
-              <span className="text-2xl">🏆</span>
+              <Trophy size={22} className="text-primary-500" aria-hidden="true" />
               <div>
                 <p className="text-lg font-bold gradient-text">{totalPoints}</p>
                 <p className="text-[10px] text-surface-500">Total Points</p>
@@ -68,7 +69,7 @@ const Achievements = () => {
           {/* Achievement grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {filtered.map(a => (
-              <AchievementCard key={a.id || a.slug} achievement={a} earned={!!a.earned_at} />
+              <AchievementCard key={a.id || a.slug} achievement={a} isUnlocked={!!a.earned_at} />
             ))}
           </div>
 

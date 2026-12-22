@@ -16,6 +16,7 @@ import { formatWellnessData, formatHourlyData, formatLanguageData } from '../uti
 import { getGreeting, formatTimeAgo } from '../utils/dateUtils';
 import { getScoreColor } from '../utils/scoreUtils';
 import { isStaticDemo } from '../api/client';
+import { Activity, Flame, GitCommitHorizontal, Moon, RefreshCw, TriangleAlert } from 'lucide-react';
 
 const Dashboard = () => {
   const user = useStore((s) => s.user);
@@ -70,7 +71,7 @@ const Dashboard = () => {
         <Sidebar />
         <main className="flex-1 p-6 flex items-center justify-center">
           <div className="glass-card p-8 text-center">
-            <p className="text-3xl mb-3">⚡</p>
+            <Activity size={30} className="mx-auto mb-3 text-primary-500" aria-hidden="true" />
             <p className="text-lg font-semibold mb-2">Something went wrong</p>
             <p className="text-sm text-surface-400 mb-5">Could not load your dashboard data.</p>
             <button className="btn-primary text-sm" onClick={() => window.location.reload()}>
@@ -104,7 +105,7 @@ const Dashboard = () => {
     <div className="flex min-h-screen">
       <Sidebar />
 
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0">
         {/* Top bar */}
         <header className="sticky top-11 z-30 bg-surface-950/80 backdrop-blur-xl border-b border-line px-4 sm:px-6 py-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -133,7 +134,7 @@ const Dashboard = () => {
                     Syncing...
                   </>
                 ) : (
-                  <>🔄 Sync Now</>
+                  <><RefreshCw size={14} aria-hidden="true" /> Sync Now</>
                 )}
               </button>
             </div>}
@@ -152,7 +153,7 @@ const Dashboard = () => {
           {/* Low wellness alert */}
           {currentScore > 0 && currentScore < 40 && (
             <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-center gap-3 animate-slide-up">
-              <span className="text-2xl">⚠️</span>
+              <TriangleAlert size={22} className="text-red-400" aria-hidden="true" />
               <div>
                 <p className="text-sm font-medium text-red-400">Your wellness score is low ({currentScore.toFixed(0)})</p>
                 <p className="text-xs text-surface-400">Consider taking a break. Your health matters more than any commit.</p>
@@ -181,20 +182,20 @@ const Dashboard = () => {
             <StatCard
               value={`${streak} days`}
               label="Current Streak"
-              icon="🔥"
+              icon={Flame}
               trend={null}
             />
 
             <StatCard
               value={thisWeekCommits}
               label="Commits This Week"
-              icon="📝"
+              icon={GitCommitHorizontal}
             />
 
             <StatCard
               value={`${nightCommitPct.toFixed(0)}%`}
               label="Night Commits"
-              icon={nightCommitPct > 30 ? '⚠️' : '🌙'}
+              icon={nightCommitPct > 30 ? TriangleAlert : Moon}
               className={nightCommitPct > 30 ? 'border-stroke' : ''}
             />
           </div>

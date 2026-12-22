@@ -4,15 +4,16 @@ import useStore from '../store/useStore';
 import client from '../api/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isStaticDemo } from '../api/client';
+import { ChartLine, FolderGit2, LayoutDashboard, LogOut, Settings, Target, Trophy, Users } from 'lucide-react';
 
 const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { path: '/analytics', label: 'Analytics', icon: '📈' },
-  { path: '/repos', label: 'Repositories', icon: '📁' },
-  { path: '/achievements', label: 'Achievements', icon: '🏆' },
-  { path: '/goals', label: 'Goals', icon: '🎯' },
-  { path: '/team/default', label: 'Teams', icon: '👥', serverOnly: true },
-  { path: '/settings', label: 'Settings', icon: '⚙️', serverOnly: true },
+  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/analytics', label: 'Analytics', icon: ChartLine },
+  { path: '/repos', label: 'Repositories', icon: FolderGit2 },
+  { path: '/achievements', label: 'Achievements', icon: Trophy },
+  { path: '/goals', label: 'Goals', icon: Target },
+  { path: '/team/default', label: 'Teams', icon: Users, serverOnly: true },
+  { path: '/settings', label: 'Settings', icon: Settings, serverOnly: true },
 ];
 
 const Sidebar = () => {
@@ -103,7 +104,7 @@ const Sidebar = () => {
                 `nav-item group ${isActive ? 'active' : ''}`
               }
             >
-              <span className="text-lg">{item.icon}</span>
+              <item.icon size={18} strokeWidth={1.75} aria-hidden="true" />
               <span className="text-xs font-bold tracking-wider uppercase font-mono">{item.label}</span>
             </NavLink>
           ))}
@@ -122,7 +123,7 @@ const Sidebar = () => {
             onClick={handleLogout}
             className="w-full flex items-center gap-2.5 px-3 py-2 text-red-400 hover:bg-red-950/30 hover:text-red-300 border border-transparent hover:border-red-600/50 transition-all font-mono text-xs uppercase"
           >
-            <span>↩</span>
+            <LogOut size={15} aria-hidden="true" />
             <span className="font-bold">{isStaticDemo ? 'Exit demo' : 'Logout'}</span>
           </button>
 
