@@ -101,7 +101,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173 and click **Continue with GitHub**. After onboarding, press **Sync Now** to import your repositories and watch progress stream in live.
+Open http://localhost:5173 and click **Connect with GitHub**. After onboarding, press **Sync Now** to import your repositories and watch progress stream in live.
 
 **Two modes:** `npm run dev` serves the app at `/` and talks to the real API. `npm run build` makes the GitHub Pages demo for `/DevPulse/`, which shows sample data and says so. To host the full app yourself, build with `BASE_URL=/`. Do not set `NODE_ENV` in `frontend/.env`: it makes Vite ship React's slower development build.
 

@@ -1,6 +1,29 @@
 # Changelog
 
-All notable changes to DevPulse will be documented in this file.
+All notable changes to DevPulse are documented in this file. Older entries describe the app as it was then: Redis, Bull and PostgreSQL have since been replaced by an in-memory queue and SQLite, and GitLab sign-in was removed.
+
+## [1.1.0] — 2026-12-22
+
+### Added
+- Teams page: create a team, invite by link, join, leave, and delete a team you own
+- Invite links work once, expire after 7 days and are stored only as a hash
+- Sync Now on an empty Repositories page, with the same progress box as the dashboard
+- Interactive browser demo on GitHub Pages, with sample data
+
+### Changed
+- The app runs at `/` with the real API in local development; only the GitHub Pages build uses sample data
+- Charts and heatmap follow the TECHMINES colours
+
+### Fixed
+- GitHub sign-in returned to the login page instead of finishing
+- Teammate search failed on SQLite
+- "Never synced" was shown to people who had synced, and the 10-minute sync wait was wrong outside UTC
+- A failed sync left the progress box on screen; it now closes and shows a message
+- Goals, Repositories and Achievements did not show their button when empty
+- Links in e-mails opened the wrong page
+
+### Removed
+- Render deployment file, which no longer matched the app
 
 ## [1.0.0] — 2026-04-18
 
