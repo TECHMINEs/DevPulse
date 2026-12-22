@@ -210,15 +210,16 @@ router.get('/velocity', authenticate, async (req, res) => {
   try {
     const weeks = parseInt(req.query.weeks) || 12;
 
+    // week_start is the Monday of each week, as YYYY-MM-DD
     const result = await db.query(`
-      SELECT strftime('%Y-%W', committed_at) as week_start,
+      SELECT date(committed_at, 'weekday 0', '-6 days') as week_start,
              COUNT(*) as commits,
              SUM(lines_added) as lines_added,
              SUM(lines_removed) as lines_removed
       FROM commit_snapshots
       WHERE user_id = $1
         AND committed_at >= date('now', '-' || ($2 * 7) || ' days')
-      GROUP BY strftime('%Y-%W', committed_at)
+      GROUP BY week_start
       ORDER BY week_start ASC
     `, [req.user.id, weeks]);
 

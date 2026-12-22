@@ -37,7 +37,8 @@ export const formatLanguageData = (data) => {
 export const formatVelocityData = (data) => {
   if (!data || !data.length) return [];
   return data.map(d => ({
-    week: new Date(d.week_start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    // A date-only string is midnight UTC, so format it in UTC or it shows a day early west of London
+    week: new Date(d.week_start).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
     commits: parseInt(d.commits),
     linesAdded: parseInt(d.lines_added) || 0,
     linesRemoved: parseInt(d.lines_removed) || 0,
