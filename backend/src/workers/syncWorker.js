@@ -221,6 +221,10 @@ syncQueue.process('sync-github', async (job) => {
     `, [syncJobId, error.message, reposSynced, commitsSynced]);
 
     logger.error('GitHub sync failed', { userId, error: error.message });
+    // The queue retries on its own, so only the last failure is worth telling the user about
+    if ((job.opts.attempt || 1) >= (job.opts.attempts || 3)) {
+      emitProgress(job, { status: 'failed', message: 'The sync did not finish. Please try again in a few minutes.', userId });
+    }
     throw error;
   }
 });

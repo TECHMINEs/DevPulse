@@ -3,7 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import Sidebar from '../components/Sidebar';
 import RepoCard from '../components/RepoCard';
 import EmptyState from '../components/EmptyState';
+import SyncProgressModal from '../components/SyncProgressModal';
 import { getRepos } from '../api/repos';
+import { isStaticDemo } from '../api/client';
+import useSocket from '../hooks/useSocket';
+import useSync from '../hooks/useSync';
+import useStore from '../store/useStore';
 
 const Repos = () => {
   const [search, setSearch] = useState('');
@@ -12,6 +17,10 @@ const Repos = () => {
 
   const { data, isLoading } = useQuery({ queryKey: ['repos'], queryFn: getRepos });
   const repos = data?.repos || [];
+
+  const isSyncing = useStore((s) => s.isSyncing);
+  const { triggerSync, isTriggering } = useSync();
+  useSocket(); // reports sync progress and reloads the list when it finishes
 
   // get unique languages
   const languages = [...new Set(repos.map(r => r.language).filter(Boolean))];
@@ -27,6 +36,14 @@ const Repos = () => {
     filtered.sort((a, b) => (b.commit_count || 0) - (a.commit_count || 0));
   } else if (sortBy === 'health') {
     filtered.sort((a, b) => (parseFloat(b.night_pct) || 0) - (parseFloat(a.night_pct) || 0));
+  }
+
+  const isFiltered = search !== '' || langFilter !== 'all';
+  let emptyAction = null;
+  if (isFiltered) {
+    emptyAction = { label: 'Clear Filters', onClick: () => { setSearch(''); setLangFilter('all'); } };
+  } else if (!isStaticDemo && !isTriggering && !isSyncing) {
+    emptyAction = { label: 'Sync Now', onClick: () => triggerSync() };
   }
 
   return (
@@ -82,24 +99,17 @@ const Repos = () => {
             <div className="mt-8">
               <EmptyState 
                 title="No repositories found"
-                description={search || langFilter !== 'all' 
+                description={isFiltered
                   ? "We couldn't find any repositories matching your criteria. Try adjusting your filters." 
                   : "You haven't synced any repositories yet. Connect your GitHub account to get started."}
-                actionLabel={search || langFilter !== 'all' ? "Clear Filters" : "Sync Now"}
-                onAction={() => {
-                  if (search || langFilter !== 'all') {
-                    setSearch('');
-                    setLangFilter('all');
-                  } else {
-                    // navigate to dashboard to sync or trigger sync here
-                    window.dispatchEvent(new CustomEvent('devpulse:trigger-sync'));
-                  }
-                }}
+                action={emptyAction}
               />
             </div>
           )}
         </div>
       </main>
+
+      <SyncProgressModal />
     </div>
   );
 };

@@ -43,6 +43,9 @@ export const useSocket = () => {
         setSyncing(false);
         toast.success(`Sync complete! ${data.commitsSynced} new commits found.`);
         queryClient.invalidateQueries();
+      } else if (data.status === 'failed') {
+        setSyncing(false);
+        toast.error(data.message);
       }
     });
 

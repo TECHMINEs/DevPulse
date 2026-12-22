@@ -78,8 +78,7 @@ const Achievements = () => {
               <EmptyState 
                 title="No achievements found"
                 description={`You haven't unlocked any achievements in the ${activeTab.toLowerCase()} category yet. Keep coding and pushing to earn them!`}
-                actionLabel="View All Categories"
-                onAction={() => setActiveTab('All')}
+                action={activeTab === 'All' ? null : { label: 'View All Categories', onClick: () => setActiveTab('All') }}
               />
             </div>
           )}

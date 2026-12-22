@@ -155,8 +155,7 @@ const Goals = () => {
               <EmptyState 
                 title="No active goals"
                 description="Create a goal to start tracking your progress and improve your developer wellness."
-                actionLabel="+ Create Your First Goal"
-                onAction={() => setShowForm(true)}
+                action={isStaticDemo || showForm ? null : { label: '+ Create Your First Goal', onClick: () => setShowForm(true) }}
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
