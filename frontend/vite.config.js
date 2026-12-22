@@ -40,7 +40,7 @@ export default defineConfig(({ command, isPreview }) => ({
         // They are still static imports: lazy chunks failed to load in Safari.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'react';
+          if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)\//.test(id)) return 'react';
           if (/node_modules\/(recharts|recharts-scale|react-smooth|d3-[a-z-]+|victory-vendor|decimal\.js-light|lodash|es-toolkit|immer|@reduxjs|react-redux|redux|reselect)\//.test(id)) return 'charts';
           return 'vendor';
         },
