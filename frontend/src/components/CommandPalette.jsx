@@ -11,7 +11,7 @@ const commands = [
   { id: 'achv', label: 'View Achievements', icon: Trophy, path: '/achievements' },
   { id: 'goal', label: 'Track Goals', icon: Target, path: '/goals' },
   // These need the API, so the sidebar and the palette both leave them out of the demo.
-  { id: 'team', label: 'Manage Teams', icon: Users, path: '/team/default', serverOnly: true },
+  { id: 'team', label: 'Manage Teams', icon: Users, path: '/teams', serverOnly: true },
   { id: 'sett', label: 'Account Settings', icon: Settings, path: '/settings', serverOnly: true },
 ].filter((c) => !isStaticDemo || !c.serverOnly);
 

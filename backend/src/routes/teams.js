@@ -4,6 +4,7 @@ const db = require('../db/pool');
 const { authenticate } = require('../middleware/auth');
 const { validateTeam } = require('../middleware/validate');
 const logger = require('../utils/logger');
+const { frontendUrl } = require('../utils/frontendUrl');
 
 const generateSlug = (name) => {
   return name.toLowerCase()
@@ -11,6 +12,64 @@ const generateSlug = (name) => {
     .replace(/(^-|-$)/g, '')
     + '-' + crypto.randomBytes(3).toString('hex');
 };
+
+// Only the hash is stored, so a leaked database does not hand out working invites
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+const findInvite = async (slug, token) => {
+  if (typeof token !== 'string') return null;
+  const result = await db.query(`
+    SELECT i.id, i.used, i.expires_at <= datetime('now') AS expired,
+      t.id AS team_id, t.name, t.slug, t.description
+    FROM team_invite_tokens i
+    JOIN teams t ON t.id = i.team_id
+    WHERE t.slug = $1 AND i.token = $2
+  `, [slug, hashToken(token)]);
+  return result.rows[0] || null;
+};
+
+// Says why an invite cannot be used, or returns null when it can
+const inviteProblem = (invite) => {
+  if (!invite) return { status: 404, error: 'This invite link is not valid. Ask the team admin for a new one.' };
+  if (invite.used) return { status: 410, error: 'This invite link has already been used. Ask the team admin for a new one.' };
+  if (invite.expired) return { status: 410, error: 'This invite link has expired. Ask the team admin for a new one.' };
+  return null;
+};
+
+const findMemberTeam = async (slug, userId) => {
+  const result = await db.query(`
+    SELECT t.id, t.name, t.slug, t.description
+    FROM teams t
+    JOIN team_members tm ON tm.team_id = t.id
+    WHERE t.slug = $1 AND tm.user_id = $2
+  `, [slug, userId]);
+  return result.rows[0] || null;
+};
+
+/**
+ * @swagger
+ * /api/teams:
+ *   get:
+ *     summary: List the teams the current user belongs to
+ *     tags: [Teams]
+ */
+router.get('/', authenticate, async (req, res) => {
+  try {
+    const result = await db.query(`
+      SELECT t.id, t.name, t.slug, t.description, tm.role,
+        (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.id) AS member_count
+      FROM team_members tm
+      JOIN teams t ON t.id = tm.team_id
+      WHERE tm.user_id = $1
+      ORDER BY t.name COLLATE NOCASE
+    `, [req.user.id]);
+
+    res.json({ teams: result.rows });
+  } catch (error) {
+    logger.error('List teams error', { error: error.message });
+    res.status(500).json({ error: 'Failed to fetch teams' });
+  }
+});
 
 /**
  * @swagger
@@ -122,7 +181,7 @@ router.get('/:slug', authenticate, async (req, res) => {
  * @swagger
  * /api/teams/{slug}/invite:
  *   post:
- *     summary: Generate invite link for a team
+ *     summary: Generate an invite link that works once and expires after 7 days
  *     tags: [Teams]
  */
 router.post('/:slug/invite', authenticate, async (req, res) => {
@@ -141,10 +200,17 @@ router.post('/:slug/invite', authenticate, async (req, res) => {
     }
 
     const inviteToken = crypto.randomBytes(16).toString('hex');
-    const inviteUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/teams/${req.params.slug}/join?token=${inviteToken}`;
+    // expires_at is filled in by the schema default
+    const inviteResult = await db.query(`
+      INSERT INTO team_invite_tokens (team_id, token, created_by)
+      VALUES ($1, $2, $3)
+      RETURNING expires_at
+    `, [teamResult.rows[0].id, hashToken(inviteToken), req.user.id]);
 
-    // Joining only needs the team slug; the token is not checked.
-    res.json({ inviteUrl, token: inviteToken });
+    res.status(201).json({
+      inviteUrl: frontendUrl(`/teams/${req.params.slug}/join?token=${inviteToken}`),
+      expires_at: inviteResult.rows[0].expires_at,
+    });
   } catch (error) {
     logger.error('Invite error', { error: error.message });
     res.status(500).json({ error: 'Failed to generate invite' });
@@ -153,32 +219,63 @@ router.post('/:slug/invite', authenticate, async (req, res) => {
 
 /**
  * @swagger
+ * /api/teams/{slug}/invite/check:
+ *   post:
+ *     summary: See which team an invite is for, without using it
+ *     tags: [Teams]
+ */
+router.post('/:slug/invite/check', authenticate, async (req, res) => {
+  try {
+    const memberTeam = await findMemberTeam(req.params.slug, req.user.id);
+    if (memberTeam) return res.json({ team: memberTeam, already_member: true });
+
+    const invite = await findInvite(req.params.slug, req.body.token);
+    const problem = inviteProblem(invite);
+    if (problem) return res.status(problem.status).json({ error: problem.error });
+
+    const { name, slug, description } = invite;
+    res.json({ team: { name, slug, description }, already_member: false });
+  } catch (error) {
+    logger.error('Check invite error', { error: error.message });
+    res.status(500).json({ error: 'Failed to check invite' });
+  }
+});
+
+/**
+ * @swagger
  * /api/teams/{slug}/join:
  *   post:
- *     summary: Join a team
+ *     summary: Join a team with an invite token
  *     tags: [Teams]
  */
 router.post('/:slug/join', authenticate, async (req, res) => {
   try {
-    const teamResult = await db.query('SELECT * FROM teams WHERE slug = $1', [req.params.slug]);
-    if (teamResult.rows.length === 0) return res.status(404).json({ error: 'Team not found' });
-
-    const existing = await db.query(
-      'SELECT * FROM team_members WHERE team_id = $1 AND user_id = $2',
-      [teamResult.rows[0].id, req.user.id]
-    );
-
-    if (existing.rows.length > 0) {
+    if (await findMemberTeam(req.params.slug, req.user.id)) {
       return res.status(400).json({ error: 'Already a member of this team' });
     }
 
-    const insertResult = await db.query(`
-      INSERT INTO team_members (team_id, user_id, role)
-      VALUES ($1, $2, 'member')
-    `, [teamResult.rows[0].id, req.user.id]);
+    const invite = await findInvite(req.params.slug, req.body.token);
+    const problem = inviteProblem(invite);
+    if (problem) return res.status(problem.status).json({ error: problem.error });
 
-    if (insertResult.rowCount === 0) { // add guard
-      return res.status(500).json({ error: 'Failed to join team' });
+    // Claim the invite before adding the member, so two people cannot use it at the same moment
+    const claim = await db.query(
+      'UPDATE team_invite_tokens SET used = 1 WHERE id = $1 AND used = 0',
+      [invite.id]
+    );
+    if (claim.rowCount === 0) {
+      const { status, error } = inviteProblem({ used: 1 });
+      return res.status(status).json({ error });
+    }
+
+    try {
+      await db.query(`
+        INSERT INTO team_members (team_id, user_id, role)
+        VALUES ($1, $2, 'member')
+      `, [invite.team_id, req.user.id]);
+    } catch (err) {
+      await db.query('UPDATE team_invite_tokens SET used = 0 WHERE id = $1', [invite.id]);
+      throw err;
     }
 
     res.json({ message: 'Successfully joined team' });
@@ -200,9 +297,9 @@ router.delete('/:slug/leave', authenticate, async (req, res) => {
     const teamResult = await db.query('SELECT * FROM teams WHERE slug = $1', [req.params.slug]);
     if (teamResult.rows.length === 0) return res.status(404).json({ error: 'Team not found' });
 
-    // owner can't leave their own team (they should transfer or delete)
+    // the team would be left without anyone who can invite
     if (teamResult.rows[0].owner_id === req.user.id) {
-      return res.status(400).json({ error: 'Team owner cannot leave. Transfer ownership first.' });
+      return res.status(400).json({ error: 'You own this team, so you cannot leave it. You can delete it instead.' });
     }
 
     const deleteResult = await db.query(
@@ -223,6 +320,32 @@ router.delete('/:slug/leave', authenticate, async (req, res) => {
 
 /**
  * @swagger
+ * /api/teams/{slug}:
+ *   delete:
+ *     summary: Delete a team, its memberships and its invites (owner only)
+ *     tags: [Teams]
+ */
+router.delete('/:slug', authenticate, async (req, res) => {
+  try {
+    // Memberships and invites go with it through the schema's ON DELETE CASCADE
+    const result = await db.query(
+      'DELETE FROM teams WHERE slug = $1 AND owner_id = $2',
+      [req.params.slug, req.user.id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(403).json({ error: 'Only the team owner can delete it' });
+    }
+
+    res.json({ message: 'Team deleted successfully' });
+  } catch (error) {
+    logger.error('Delete team error', { error: error.message });
+    res.status(500).json({ error: 'Failed to delete team' });
+  }
+});
+
+/**
+ * @swagger
  * /api/teams/{slug}/leaderboard:
  *   get:
  *     summary: Get team leaderboard
@@ -230,8 +353,8 @@ router.delete('/:slug/leave', authenticate, async (req, res) => {
  */
 router.get('/:slug/leaderboard', authenticate, async (req, res) => {
   try {
-    const teamResult = await db.query('SELECT * FROM teams WHERE slug = $1', [req.params.slug]);
-    if (teamResult.rows.length === 0) return res.status(404).json({ error: 'Team not found' });
+    const team = await findMemberTeam(req.params.slug, req.user.id);
+    if (!team) return res.status(403).json({ error: 'You are not a member of this team' });
 
     const anonymize = req.query.anonymize === 'true';
 
@@ -246,7 +369,7 @@ router.get('/:slug/leaderboard', authenticate, async (req, res) => {
       WHERE tm.team_id = $1
       GROUP BY u.id, u.username, u.display_name, u.avatar_url
       ORDER BY avg_score DESC NULLS LAST
-    `, [teamResult.rows[0].id]);
+    `, [team.id]);
 
     const leaderboard = result.rows.map((row, index) => ({
       rank: index + 1,
@@ -273,8 +396,8 @@ router.get('/:slug/leaderboard', authenticate, async (req, res) => {
  */
 router.get('/:slug/insights', authenticate, async (req, res) => {
   try {
-    const teamResult = await db.query('SELECT * FROM teams WHERE slug = $1', [req.params.slug]);
-    if (teamResult.rows.length === 0) return res.status(404).json({ error: 'Team not found' });
+    const team = await findMemberTeam(req.params.slug, req.user.id);
+    if (!team) return res.status(403).json({ error: 'You are not a member of this team' });
 
     const statsResult = await db.query(`
       SELECT
@@ -285,7 +408,7 @@ router.get('/:slug/insights', authenticate, async (req, res) => {
       FROM team_members tm
       LEFT JOIN wellness_scores ws ON ws.user_id = tm.user_id AND ws.score_date = date('now')
       WHERE tm.team_id = $1
-    `, [teamResult.rows[0].id]);
+    `, [team.id]);
 
     const timelineResult = await db.query(`
       SELECT ws.score_date, AVG(ws.score) as avg_score, COUNT(DISTINCT ws.user_id) as active_members
@@ -294,7 +417,7 @@ router.get('/:slug/insights', authenticate, async (req, res) => {
       WHERE tm.team_id = $1 AND ws.score_date >= date('now', '-30 days')
       GROUP BY ws.score_date
       ORDER BY ws.score_date ASC
-    `, [teamResult.rows[0].id]);
+    `, [team.id]);
 
     const heatmapResult = await db.query(`
       SELECT u.username, ws.score_date, ws.score
@@ -303,7 +426,7 @@ router.get('/:slug/insights', authenticate, async (req, res) => {
       JOIN wellness_scores ws ON ws.user_id = u.id
       WHERE tm.team_id = $1 AND ws.score_date >= date('now', '-14 days')
       ORDER BY u.username, ws.score_date
-    `, [teamResult.rows[0].id]);
+    `, [team.id]);
 
     res.json({
       stats: statsResult.rows[0],

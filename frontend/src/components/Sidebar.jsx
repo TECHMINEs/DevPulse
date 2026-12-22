@@ -12,7 +12,7 @@ const navItems = [
   { path: '/repos', label: 'Repositories', icon: FolderGit2 },
   { path: '/achievements', label: 'Achievements', icon: Trophy },
   { path: '/goals', label: 'Goals', icon: Target },
-  { path: '/team/default', label: 'Teams', icon: Users, serverOnly: true },
+  { path: '/teams', label: 'Teams', icon: Users, serverOnly: true },
   { path: '/settings', label: 'Settings', icon: Settings, serverOnly: true },
 ];
 

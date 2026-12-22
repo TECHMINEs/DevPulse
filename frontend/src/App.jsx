@@ -11,7 +11,9 @@ import Repos from './pages/Repos';
 import RepoDetail from './pages/RepoDetail';
 import Achievements from './pages/Achievements';
 import Goals from './pages/Goals';
+import Teams from './pages/Teams';
 import TeamDashboard from './pages/TeamDashboard';
+import JoinTeam from './pages/JoinTeam';
 import PublicProfile from './pages/PublicProfile';
 import Settings from './pages/Settings';
 import AdminPanel from './pages/AdminPanel';
@@ -65,6 +67,7 @@ const AdminRoute = ({ children }) => {
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const state = useStore.getState();
@@ -77,11 +80,12 @@ function App() {
     // navigate() rather than a full reload keeps the query cache and app state.
     const handleUnauthorized = () => {
       useStore.getState().clearAuth();
-      navigate('/login', { replace: true });
+      // Several requests can fail together; only the first still knows the page the user was on
+      if (location.pathname !== '/login') navigate('/login', { replace: true, state: { from: location } });
     };
     window.addEventListener('devpulse:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('devpulse:unauthorized', handleUnauthorized);
-  }, [navigate]);
+  }, [navigate, location]);
 
   return (
     <>
@@ -104,7 +108,14 @@ function App() {
         <Route path="/repos/:repoId" element={<ProtectedRoute><RepoDetail /></ProtectedRoute>} />
         <Route path="/achievements" element={<ProtectedRoute><Achievements /></ProtectedRoute>} />
         <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
-        <Route path="/team/:slug" element={<ProtectedRoute><TeamDashboard /></ProtectedRoute>} />
+        {/* Teams need the API, so the static demo leaves them out */}
+        {!isStaticDemo && (
+          <>
+            <Route path="/teams" element={<ProtectedRoute><Teams /></ProtectedRoute>} />
+            <Route path="/teams/:slug" element={<ProtectedRoute><TeamDashboard /></ProtectedRoute>} />
+            <Route path="/teams/:slug/join" element={<ProtectedRoute><JoinTeam /></ProtectedRoute>} />
+          </>
+        )}
         <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
 
         {/* Admin route — server-side role verified before rendering */}

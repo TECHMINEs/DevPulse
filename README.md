@@ -112,7 +112,8 @@ Open http://localhost:5173 and click **Continue with GitHub**. After onboarding,
 - **Real-time sync:** repositories and commits are imported by a background worker that pushes progress over authenticated Socket.io rooms.
 - **Analytics:** commit heatmap, hourly activity, language mix, radar profile, benchmark comparison, velocity and code-volume charts.
 - **Motivation:** goal tracking and 9 auto-detected achievements, such as Night Owl, Streak and Centurion.
-- **Teams and public profiles:** team leaderboards and aggregate wellness, plus shareable `/profile/:username` cards.
+- **Teams:** create a team, invite people by link, and see the leaderboard and the team's average wellness. Each invite link lets one person join and expires after 7 days. Only members can open a team, and members can leave at any time; the owner can delete the team instead. The GitHub Pages demo leaves Teams out because it needs the API.
+- **Public profiles:** shareable `/profile/:username` cards.
 - **Weekly digest:** a Monday 08:00 e-mail in a configurable `DIGEST_TIMEZONE`, with optional AI insights and Slack alerts.
 - **PDF reports:** weekly and monthly reports with vector bar charts, rendered with no native canvas dependency.
 - **Admin panel:** its role is verified server-side before it renders.

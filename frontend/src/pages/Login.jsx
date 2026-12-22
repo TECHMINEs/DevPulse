@@ -1,12 +1,14 @@
 import { useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { getDemoUser } from '../data/demoMock';
 import { isStaticDemo } from '../api/client';
+import { rememberReturnPath } from '../utils/returnPath';
 
 const Login = () => {
   const token = useStore((s) => s.token);
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
@@ -103,6 +105,7 @@ const Login = () => {
                   type="button"
                   onClick={() => {
                     if (!isStaticDemo) {
+                      if (state?.from) rememberReturnPath(state.from);
                       window.location.assign(`${API_URL}/auth/github`);
                       return;
                     }
