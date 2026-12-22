@@ -253,7 +253,7 @@ router.get('/:slug/leaderboard', authenticate, async (req, res) => {
       username: anonymize ? `Developer ${index + 1}` : row.username,
       display_name: anonymize ? `Developer ${index + 1}` : row.display_name,
       avatar_url: anonymize ? null : row.avatar_url,
-      avg_score: parseFloat(row.avg_score)?.toFixed(1) || 'N/A',
+      avg_score: row.avg_score === null ? null : row.avg_score.toFixed(1),
       days_tracked: parseInt(row.days_tracked),
     }));
 

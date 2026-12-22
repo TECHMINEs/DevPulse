@@ -1,6 +1,8 @@
 
 const TeamMemberCard = ({ member }) => {
   const isHighRisk = member.risk_flag === 'high';
+  // Leaderboard rows carry a 30-day average instead of the latest score
+  const score = parseFloat(member.latest_score ?? member.avg_score);
   
   return (
     <div className={`glass-card p-4 flex items-center justify-between group transition-all duration-300 hover:-translate-y-1 ${isHighRisk ? 'border-red-500/30 bg-red-500/5' : 'hover:border-primary-500/30'}`}>
@@ -29,15 +31,17 @@ const TeamMemberCard = ({ member }) => {
           <span className="text-[10px] uppercase tracking-wider text-surface-500 font-bold">
             {member.role}
           </span>
-          {member.latest_score && (
-            <span className={`text-sm font-black ${parseFloat(member.latest_score) >= 70 ? 'text-green-400' : isHighRisk ? 'text-red-400' : 'text-white'}`}>
-              {parseFloat(member.latest_score).toFixed(0)}
+          {!Number.isNaN(score) && (
+            <span className={`text-sm font-black ${score >= 70 ? 'text-green-400' : isHighRisk ? 'text-red-400' : 'text-white'}`}>
+              {score.toFixed(0)}
             </span>
           )}
         </div>
-        <p className="text-[10px] text-surface-600">
-          Joined {new Date(member.joined_at).toLocaleDateString()}
-        </p>
+        {member.joined_at && (
+          <p className="text-[10px] text-surface-600">
+            Joined {new Date(member.joined_at).toLocaleDateString()}
+          </p>
+        )}
       </div>
     </div>
   );

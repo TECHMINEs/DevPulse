@@ -1,6 +1,7 @@
 const nodemailer = require('nodemailer');
 const handlebars = require('handlebars');
 const logger = require('../utils/logger');
+const { frontendUrl } = require('../utils/frontendUrl');
 
 const createTransporter = () => {
   if (!process.env.SMTP_HOST) {
@@ -132,8 +133,8 @@ const sendWeeklyDigest = async (recipientEmail, data) => {
 
   const html = digestTemplate({
     ...data,
-    dashboardUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-    unsubscribeUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/settings`,
+    dashboardUrl: frontendUrl('/dashboard'),
+    unsubscribeUrl: frontendUrl('/settings'),
   });
 
   try {
@@ -161,7 +162,7 @@ const sendAlertEmail = async (recipientEmail, data) => {
       <h2 style="color:#ef4444;">⚠️ DevPulse wellness alert</h2>
       <p>Hey ${data.name}, your wellness score dropped to <strong>${data.score}</strong>.</p>
       <p>Your threshold is set to ${data.threshold}. Consider taking a break!</p>
-      <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard"
+      <a href="${frontendUrl('/dashboard')}"
          style="display:inline-block;background:#6366f1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;margin-top:12px;">
         View Dashboard
       </a>

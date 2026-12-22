@@ -151,7 +151,7 @@ router.get('/:username/public', async (req, res) => {
       FROM wellness_scores ws
       JOIN users u ON u.id = ws.user_id
       WHERE u.username = $1 AND u.is_public_profile = true
-        AND ws.score_date >= CURRENT_DATE - 30
+        AND ws.score_date >= date('now', '-30 days')
       ORDER BY ws.score_date ASC
     `, [req.params.username]);
 

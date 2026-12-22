@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { getDemoUser } from '../data/demoMock';
 import { isStaticDemo } from '../api/client';
@@ -7,6 +7,7 @@ import { isStaticDemo } from '../api/client';
 const Login = () => {
   const token = useStore((s) => s.token);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     if (token) navigate('/dashboard');
@@ -90,6 +91,12 @@ const Login = () => {
                 <h2 className="text-3xl font-bold text-white mb-2">Welcome Back</h2>
                 <p className="text-surface-500">Sign in to access your developer intelligence.</p>
               </div>
+
+              {searchParams.has('error') && (
+                <p role="alert" className="mb-6 border border-primary-500/40 bg-primary-500/10 p-3 text-center text-sm text-white">
+                  GitHub sign-in did not finish. Please try again.
+                </p>
+              )}
 
               <div className="space-y-4">
                 <button

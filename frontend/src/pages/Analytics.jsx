@@ -144,7 +144,7 @@ const Analytics = () => {
                 <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#a1a1aa' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#000000', border: '1px solid #FF2626', borderRadius: 0, fontSize: '12px' }} />
                 <Line type="monotone" dataKey="actual" stroke="#FF2626" strokeWidth={2} dot={{ r: 3 }} name="Actual" connectNulls={false} />
-                <Line type="monotone" dataKey="predicted" stroke="#f97316" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 3 }} name="Predicted" connectNulls={false} />
+                <Line type="monotone" dataKey="predicted" stroke="#FFFFFF" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 3 }} name="Predicted" connectNulls={false} />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
               </LineChart>
             </ResponsiveContainer>

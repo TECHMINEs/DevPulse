@@ -24,7 +24,8 @@ router.post('/trigger', authenticate, rateLimitMiddleware(syncRateLimiter), asyn
     );
     const lastSynced = lastSyncResult.rows[0]?.last_synced_at;
     if (lastSynced) {
-      const minutesSince = (Date.now() - new Date(lastSynced).getTime()) / 60000;
+      // SQLite stores UTC without saying so; without the Z it is read as local time
+      const minutesSince = (Date.now() - new Date(`${lastSynced.replace(' ', 'T')}Z`).getTime()) / 60000;
       if (minutesSince < 10) {
         const waitMins = Math.ceil(10 - minutesSince);
         return res.status(429).json({

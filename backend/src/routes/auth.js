@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const { authenticate } = require('../middleware/auth');
 const { rateLimitMiddleware, authRateLimiter } = require('../middleware/rateLimiter');
 const logger = require('../utils/logger');
+const { frontendUrl } = require('../utils/frontendUrl');
 const { query } = require('../db/pool');
 
 /**
@@ -39,7 +40,7 @@ router.get('/github', rateLimitMiddleware(authRateLimiter), (req, res, next) => 
  *         description: Redirects to frontend with JWT cookie set
  */
 router.get('/github/callback',
-  passport.authenticate('github', { session: false, failureRedirect: '/login?error=auth_failed' }),
+  passport.authenticate('github', { session: false, failureRedirect: frontendUrl('/login?error=auth_failed') }),
   (req, res) => {
     try {
       const token = jwt.sign(
@@ -57,11 +58,10 @@ router.get('/github/callback',
       });
 
       // redirect to frontend — cookie is already set, no token in URL
-      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-      res.redirect(`${frontendUrl}/login/callback`);
+      res.redirect(frontendUrl('/login/callback'));
     } catch (error) {
       logger.error('GitHub callback error', { error: error.message });
-      res.redirect('/login?error=token_generation_failed');
+      res.redirect(frontendUrl('/login?error=token_generation_failed'));
     }
   }
 );
@@ -103,10 +103,17 @@ router.post('/logout', authenticate, async (req, res) => {
  *       401:
  *         description: Not authenticated
  */
-router.get('/me', authenticate, (req, res) => {
-  // OAuth tokens never leave the server.
-  const { access_token, gitlab_access_token, ...safeUser } = req.user;
-  res.json({ user: safeUser });
+router.get('/me', authenticate, async (req, res) => {
+  try {
+    // OAuth tokens never leave the server.
+    const { access_token, gitlab_access_token, ...safeUser } = req.user;
+    // Read fresh: req.user may be cached from before the latest sync
+    const { rows } = await query('SELECT last_synced_at FROM users WHERE id = $1', [req.user.id]);
+    res.json({ user: { ...safeUser, last_synced_at: rows[0]?.last_synced_at ?? null } });
+  } catch (error) {
+    logger.error('Get current user error', { error: error.message });
+    res.status(500).json({ error: 'Failed to load user' });
+  }
 });
 
 /**
@@ -138,7 +145,7 @@ router.get('/users/search', authenticate, async (req, res) => {
     const result = await query(`
       SELECT id, username, display_name, avatar_url 
       FROM users 
-      WHERE (username ILIKE $1 OR display_name ILIKE $1)
+      WHERE (username LIKE $1 OR display_name LIKE $1)
       AND id != $2
       LIMIT 10
     `, [`%${searchQuery}%`, req.user.id]);
